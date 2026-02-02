@@ -1,0 +1,48 @@
+spring:
+  application:
+    name: training-management-system
+
+  datasource:
+    url: jdbc:h2:mem:trainingdb
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        use_sql_comments: true
+
+logging:
+  level:
+    com.psu.training: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+
+server:
+  port: 8080
+
+migration:
+  dryrun:
+    enabled: true
+    csv-path: D:/Projects/SAIL_JAVA/data/TRN.csv
+    allow-missing-employee-name: true  # Treat missing NAM as WARNING (not ERROR) in dry-run
+    missing-name-fallback: "UNKNOWN"   # Fallback value for blank employee names
+    
+    # Validation configuration
+    validation:
+      spno:
+        required: true  # HARD ERROR - always required (data integrity)
+      todt:
+        required: false  # SOFT ERROR - allow missing completion dates in dry-run
+        treat-as-warning: true  # Log as WARNING instead of ERROR
