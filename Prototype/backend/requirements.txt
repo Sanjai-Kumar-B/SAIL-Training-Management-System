@@ -1,0 +1,11 @@
+Flask>=3.0.0
+Flask-CORS>=4.0.0
+SQLAlchemy>=2.0.0
+reportlab>=4.0.0
+PyJWT>=2.8.0
+bcrypt>=4.1.0
+python-dotenv>=1.0.0
+openpyxl>=3.1.0
+Pillow>=10.0.0
+Flask-Mail>=0.9.1
+mysql-connector-python>=8.0.0

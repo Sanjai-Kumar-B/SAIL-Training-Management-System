@@ -53,7 +53,7 @@ public class TrnRecordConverter {
         return TrainingHistory.builder()
                 // Employee snapshot
                 .employeeId(trnRecord.getSpNo())
-                .employeeName(getEmployeeName(trnRecord.getNam()))
+                .name(getEmployeeName(trnRecord.getNam()))
                 .designation(trnRecord.getDes())
                 .department(trnRecord.getDep())
                 .grade(trnRecord.getGrd())

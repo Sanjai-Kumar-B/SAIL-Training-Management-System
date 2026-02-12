@@ -1,9 +1,11 @@
 spring:
+  main:
+    allow-bean-definition-overriding: true
   application:
     name: training-management-system
 
   datasource:
-    url: jdbc:h2:mem:trainingdb
+    url: jdbc:h2:mem:trainingdb;DB_CLOSE_DELAY=-1;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE
     driver-class-name: org.h2.Driver
     username: sa
     password:
@@ -13,10 +15,19 @@ spring:
       enabled: true
       path: /h2-console
 
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+
+psu:
+  app:
+    jwtSecret: SecretKeyToGenJWTsThisShouldBeLongEnoughForHS256AlgorithmToWorkCorrectlyAtLeast256Bits
+    jwtExpirationMs: 86400000
+
   jpa:
     database-platform: org.hibernate.dialect.H2Dialect
     hibernate:
-      ddl-auto: create-drop
+      ddl-auto: none
     show-sql: true
     properties:
       hibernate:
@@ -34,7 +45,7 @@ server:
 
 migration:
   dryrun:
-    enabled: true
+    enabled: false
     csv-path: D:/Projects/SAIL_JAVA/data/TRN.csv
     allow-missing-employee-name: true  # Treat missing NAM as WARNING (not ERROR) in dry-run
     missing-name-fallback: "UNKNOWN"   # Fallback value for blank employee names

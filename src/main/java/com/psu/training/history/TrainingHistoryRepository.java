@@ -16,7 +16,7 @@ import java.util.List;
  * CRITICAL: This repository provides ONLY save and find methods.
  * NO update or delete methods are exposed to enforce append-only behavior.
  */
-interface TrainingHistoryRepository extends JpaRepository<TrainingHistory, Long> {
+public interface TrainingHistoryRepository extends JpaRepository<TrainingHistory, Long> {
 
         /**
          * Find all training history for an employee.
@@ -26,7 +26,7 @@ interface TrainingHistoryRepository extends JpaRepository<TrainingHistory, Long>
         /**
          * Find all training history for a program.
          */
-        List<TrainingHistory> findByProgramIdOrderByEmployeeName(Long programId);
+        List<TrainingHistory> findByProgramIdOrderByName(Long programId);
 
         /**
          * Find training history by employee and program.
@@ -41,7 +41,7 @@ interface TrainingHistoryRepository extends JpaRepository<TrainingHistory, Long>
          * Find training history within a date range.
          */
         @Query("SELECT th FROM TrainingHistory th WHERE th.completionDate BETWEEN :startDate AND :endDate " +
-                        "ORDER BY th.completionDate DESC, th.employeeName")
+                        "ORDER BY th.completionDate DESC, th.name")
         List<TrainingHistory> findByCompletionDateBetween(
                         @Param("startDate") LocalDate startDate,
                         @Param("endDate") LocalDate endDate);
@@ -70,6 +70,31 @@ interface TrainingHistoryRepository extends JpaRepository<TrainingHistory, Long>
          * Check if history exists for an employee in a program.
          */
         boolean existsByEmployeeIdAndProgramId(String employeeId, Long programId);
+
+        /**
+         * Find all legacy records.
+         */
+        List<TrainingHistory> findByIsLegacyRecordTrue();
+
+        /**
+         * Find all live records.
+         */
+        List<TrainingHistory> findByIsLegacyRecordFalse();
+
+        /**
+         * Find records by migration batch ID.
+         */
+        List<TrainingHistory> findByMigrationBatchId(String batchId);
+
+        /**
+         * Count legacy records.
+         */
+        long countByIsLegacyRecordTrue();
+
+        /**
+         * Count live records.
+         */
+        long countByIsLegacyRecordFalse();
 
         // NOTE: NO delete, deleteById, or custom update methods
         // This enforces the append-only nature of training history

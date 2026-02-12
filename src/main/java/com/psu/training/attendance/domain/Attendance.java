@@ -54,7 +54,7 @@ public class Attendance {
      * Employee name (denormalized for reporting)
      */
     @Column(length = 200)
-    private String employeeName;
+    private String name;
 
     /**
      * Date of attendance

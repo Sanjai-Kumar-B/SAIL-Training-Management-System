@@ -144,4 +144,24 @@ public class EmployeeService {
     public boolean existsInMonth(String employeeId, YearMonth month) {
         return employeeRepository.existsByEmployeeIdAndMonth(employeeId, month);
     }
+
+    /**
+     * Find the latest snapshot for a specific employee.
+     * 
+     * @param employeeId Employee ID
+     * @return Employee snapshot if found
+     */
+    @Transactional(readOnly = true)
+    public Optional<Employee> findByEmployeeId(String employeeId) {
+        log.debug("Finding latest snapshot for employee {}", employeeId);
+        return employeeRepository.findFirstByEmployeeIdOrderBySnapshotMonthDesc(employeeId);
+    }
+
+    /**
+     * Get all distinct departments.
+     */
+    @Transactional(readOnly = true)
+    public List<String> getAllDepartments() {
+        return employeeRepository.findDistinctDepartments();
+    }
 }

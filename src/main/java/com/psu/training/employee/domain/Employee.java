@@ -10,18 +10,20 @@ import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
 import java.time.YearMonth;
+import com.psu.training.common.converter.YearMonthConverter;
 
 /**
  * Employee entity representing monthly snapshot-based HR employee data.
  * 
  * Each record represents an employee's state at a specific month.
- * This allows tracking of employee changes over time without modifying historical data.
+ * This allows tracking of employee changes over time without modifying
+ * historical data.
  */
 @Entity
 @Table(name = "employees", indexes = {
-    @Index(name = "idx_employee_snapshot", columnList = "employeeId,snapshotMonth"),
-    @Index(name = "idx_snapshot_month", columnList = "snapshotMonth"),
-    @Index(name = "idx_department", columnList = "department")
+        @Index(name = "idx_employee_snapshot", columnList = "employeeId,snapshotMonth"),
+        @Index(name = "idx_snapshot_month", columnList = "snapshotMonth"),
+        @Index(name = "idx_department", columnList = "department")
 })
 @Data
 @NoArgsConstructor
@@ -64,9 +66,11 @@ public class Employee {
     /**
      * The month for which this snapshot is valid (YYYY-MM format)
      */
-    @NotNull(message = "Snapshot month is required")
-    @Column(nullable = false)
-    private YearMonth snapshotMonth;
+   @NotNull(message = "Snapshot month is required")
+@Convert(converter = YearMonthConverter.class)
+@Column(name = "snapshot_month", nullable = false, length = 7)
+private YearMonth snapshotMonth;
+
 
     /**
      * Employee status (ACTIVE, ON_LEAVE, RETIRED, etc.)
@@ -97,6 +101,12 @@ public class Employee {
      */
     @Column(length = 50)
     private String grade;
+
+    /**
+     * Employee category (SC/ST/OBC/GEN)
+     */
+    @Column(length = 50)
+    private String category;
 
     /**
      * Location/plant

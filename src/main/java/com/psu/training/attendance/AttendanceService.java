@@ -2,13 +2,14 @@ package com.psu.training.attendance;
 
 import com.psu.training.attendance.domain.Attendance;
 import com.psu.training.attendance.domain.AttendanceStatus;
-import com.psu.training.attendance.AttendanceRepository;
+// Removed redundant import
 import com.psu.training.audit.domain.AuditAction;
 import com.psu.training.audit.AuditService;
 import com.psu.training.common.exception.BusinessRuleException;
 import com.psu.training.program.domain.Program;
 import com.psu.training.program.domain.ProgramStatus;
 import com.psu.training.program.ProgramService;
+import com.psu.training.nomination.NominationService; // Added import
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -25,6 +26,7 @@ import java.util.Optional;
  * - Attendance can only be recorded when program status is CONDUCTED
  * - Each employee can have only one attendance record per program
  * - Attendance updates are allowed only for CONDUCTED programs
+ * - Employee MUST be nominated for the program (Strict Gating)
  */
 @Service
 @Transactional
@@ -35,6 +37,8 @@ public class AttendanceService {
     private final AttendanceRepository attendanceRepository;
     private final ProgramService programService;
     private final AuditService auditService;
+    private final com.psu.training.governance.service.ProgramLifecycleService lifecycleService;
+    private final NominationService nominationService;
 
     /**
      * Record attendance for an employee in a program.
@@ -51,6 +55,13 @@ public class AttendanceService {
         // Business rule: Validate program is in CONDUCTED status
         validateProgramIsConducted(attendance.getProgramId());
 
+        // Business rule: Employee must be nominated for the program
+        if (!nominationService.isEmployeeNominated(attendance.getProgramId(), attendance.getEmployeeId())) {
+            throw new BusinessRuleException(
+                    String.format("Employee %s is not nominated for program %d. Attendance cannot be recorded.",
+                            attendance.getEmployeeId(), attendance.getProgramId()));
+        }
+
         // Business rule: One attendance record per employee per program
         if (attendanceRepository.existsByProgramIdAndEmployeeId(
                 attendance.getProgramId(), attendance.getEmployeeId())) {
@@ -61,7 +72,12 @@ public class AttendanceService {
 
         Attendance savedAttendance = attendanceRepository.save(attendance);
 
+        // Update governance metrics
+        lifecycleService.updateMetrics(savedAttendance.getProgramId(), null,
+                (int) attendanceRepository.countByProgramId(savedAttendance.getProgramId()), null, null, null, null);
+
         // Audit the attendance record creation
+
         auditService.logAttendanceAction(
                 savedAttendance.getId(),
                 savedAttendance.getProgramId(),
@@ -84,6 +100,9 @@ public class AttendanceService {
      */
     public Attendance updateAttendance(Long attendanceId, Attendance updatedAttendance,
             String modifiedBy) {
+        if (attendanceId == null) {
+            throw new IllegalArgumentException("Attendance ID cannot be null");
+        }
         log.info("Updating attendance ID: {}", attendanceId);
 
         Attendance attendance = attendanceRepository.findById(attendanceId)
@@ -100,6 +119,9 @@ public class AttendanceService {
         attendance.setLastModifiedBy(modifiedBy);
 
         Attendance savedAttendance = attendanceRepository.save(attendance);
+        if (savedAttendance == null) {
+            throw new RuntimeException("Failed to save attendance");
+        }
 
         // Audit the attendance update
         auditService.logAttendanceAction(
@@ -133,7 +155,7 @@ public class AttendanceService {
     @Transactional(readOnly = true)
     public List<Attendance> getAttendanceByProgram(Long programId) {
         log.debug("Retrieving attendance for program {}", programId);
-        return attendanceRepository.findByProgramIdOrderByEmployeeName(programId);
+        return attendanceRepository.findByProgramIdOrderByName(programId);
     }
 
     /**
@@ -215,6 +237,10 @@ public class AttendanceService {
         );
 
         attendanceRepository.delete(attendance);
+
+        // Update governance metrics
+        lifecycleService.updateMetrics(attendance.getProgramId(), null,
+                (int) attendanceRepository.countByProgramId(attendance.getProgramId()), null, null, null, null);
     }
 
     /**

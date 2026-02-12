@@ -57,4 +57,16 @@ interface EmployeeRepository extends JpaRepository<Employee, Long> {
        boolean existsByEmployeeIdAndMonth(
                      @Param("employeeId") String employeeId,
                      @Param("month") YearMonth month);
+
+       /**
+        * Find the latest snapshot for a specific employee.
+        * Spring Data JPA will automatically generate the query with LIMIT 1.
+        */
+       Optional<Employee> findFirstByEmployeeIdOrderBySnapshotMonthDesc(String employeeId);
+
+       /**
+        * Find all distinct departments.
+        */
+       @Query("SELECT DISTINCT e.department FROM Employee e ORDER BY e.department")
+       List<String> findDistinctDepartments();
 }

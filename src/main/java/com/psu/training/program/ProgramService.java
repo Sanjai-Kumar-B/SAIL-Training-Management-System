@@ -1,9 +1,9 @@
 package com.psu.training.program;
 
-import com.psu.training.audit.domain.AuditAction;
 import com.psu.training.audit.AuditService;
 import com.psu.training.common.exception.BusinessRuleException;
 import com.psu.training.common.exception.InvalidStateTransitionException;
+import com.psu.training.common.exception.NotFoundException;
 import com.psu.training.program.domain.Program;
 import com.psu.training.program.domain.ProgramStatus;
 import com.psu.training.program.ProgramRepository;
@@ -34,6 +34,7 @@ public class ProgramService {
 
     private final ProgramRepository programRepository;
     private final AuditService auditService;
+    private final com.psu.training.governance.service.ProgramLifecycleService lifecycleService;
 
     /**
      * Create a new training program in CREATED status.
@@ -57,7 +58,13 @@ public class ProgramService {
         program.setConductedDate(null);
         program.setClosedDate(null);
 
-        return programRepository.save(program);
+        Program savedProgram = programRepository.save(program);
+
+        // Initialize Governance Lifecycle
+        lifecycleService.initializeLifecycle(savedProgram.getId(), program.getCreatedBy());
+        log.info("Initialized governance lifecycle for program {}", savedProgram.getProgramCode());
+
+        return savedProgram;
     }
 
     /**

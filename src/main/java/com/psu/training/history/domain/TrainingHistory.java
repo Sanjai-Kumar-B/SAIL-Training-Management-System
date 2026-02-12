@@ -22,10 +22,10 @@ import java.time.LocalDateTime;
  */
 @Entity
 @Table(name = "training_history", indexes = {
-        @Index(name = "idx_employee_history", columnList = "employeeId"),
-        @Index(name = "idx_program_history", columnList = "programId"),
-        @Index(name = "idx_completion_date", columnList = "completionDate"),
-        @Index(name = "idx_generated_date", columnList = "generatedDate")
+        @Index(name = "idx_th_employee", columnList = "employeeId"),
+        @Index(name = "idx_th_program", columnList = "programId"),
+        @Index(name = "idx_th_completion", columnList = "completionDate"),
+        @Index(name = "idx_th_generated", columnList = "generatedDate")
 })
 @Getter
 @NoArgsConstructor
@@ -48,7 +48,7 @@ public class TrainingHistory {
      * Employee name (denormalized for historical record)
      */
     @Column(nullable = false, updatable = false, length = 200)
-    private String employeeName;
+    private String name;
 
     /**
      * Department at the time of training
@@ -172,6 +172,87 @@ public class TrainingHistory {
      */
     @Column(updatable = false, columnDefinition = "TEXT")
     private String remarks;
+
+    // ========== Legacy Migration Tracking ==========
+
+    /**
+     * Flag indicating if this is a legacy record from FoxPro
+     */
+    @Builder.Default
+    @Column(updatable = false)
+    private Boolean isLegacyRecord = false;
+
+    /**
+     * Batch ID for migration tracking
+     */
+    @Column(updatable = false, length = 100)
+    private String migrationBatchId;
+
+    /**
+     * Timestamp of migration
+     */
+    @Column(updatable = false)
+    private java.time.LocalDateTime migrationTimestamp;
+
+    /**
+     * Who performed the migration
+     */
+    @Column(updatable = false, length = 100)
+    private String migratedBy;
+
+    /**
+     * Source system (e.g., FoxPro)
+     */
+    @Column(updatable = false, length = 100)
+    private String sourceSystem;
+
+    /**
+     * Source file name
+     */
+    @Column(updatable = false, length = 255)
+    private String sourceFile;
+
+    /**
+     * Row number in source file
+     */
+    @Column(updatable = false)
+    private Integer sourceRowNumber;
+
+    /**
+     * Legacy employee code (EMP field)
+     */
+    @Column(updatable = false, length = 50)
+    private String employeeCode;
+
+    /**
+     * Legacy start date
+     */
+    @Column(updatable = false)
+    private LocalDate fromDate;
+
+    /**
+     * Legacy end date
+     */
+    @Column(updatable = false)
+    private LocalDate toDate;
+
+    /**
+     * Legacy duration (raw string)
+     */
+    @Column(updatable = false, length = 50)
+    private String duration;
+
+    /**
+     * Legacy month (raw string)
+     */
+    @Column(updatable = false, length = 20)
+    private String month;
+
+    /**
+     * Legacy notes (denormalized)
+     */
+    @Column(updatable = false, columnDefinition = "TEXT")
+    private String notes;
 
     // ========== Compliance Flags (FoxPro TRN Table) ==========
 

@@ -7,7 +7,6 @@ import com.psu.training.common.exception.BusinessRuleException;
 import com.psu.training.employee.domain.Employee;
 import com.psu.training.employee.EmployeeService;
 import com.psu.training.history.domain.TrainingHistory;
-import com.psu.training.history.TrainingHistoryRepository;
 import com.psu.training.program.domain.Program;
 import com.psu.training.program.domain.ProgramStatus;
 import com.psu.training.program.ProgramService;
@@ -117,7 +116,7 @@ public class TrainingHistoryService {
     @Transactional(readOnly = true)
     public List<TrainingHistory> getProgramHistory(Long programId) {
         log.debug("Retrieving training history for program {}", programId);
-        return trainingHistoryRepository.findByProgramIdOrderByEmployeeName(programId);
+        return trainingHistoryRepository.findByProgramIdOrderByName(programId);
     }
 
     /**
@@ -229,7 +228,7 @@ public class TrainingHistoryService {
         // Build immutable history record
         TrainingHistory.TrainingHistoryBuilder builder = TrainingHistory.builder()
                 .employeeId(attendance.getEmployeeId())
-                .employeeName(attendance.getEmployeeName())
+                .name(attendance.getName())
                 .programId(program.getId())
                 .programCode(program.getProgramCode())
                 .programTitle(program.getTitle())
